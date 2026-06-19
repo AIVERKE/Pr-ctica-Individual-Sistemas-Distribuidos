@@ -13,13 +13,13 @@ Repositorio con la implementación y documentación de cinco ejercicios sobre co
 ```
 practica-individual/
 ├── README.md                      # Este archivo
-├── Practica-Individual.txt          # Documentación completa en texto
 ├── figura-1.png / figura-2.png    # Capturas del Ejercicio 1 (MPI)
+├── ejercicio1/                      # Comunicación MPI (C++)
 ├── ejercicio2/                      # Cálculo paralelo de π
 ├── clasePingPong/                   # Ping Pong con hilos (Visual Studio)
 ├── ejercicio4/                      # Replicación PostgreSQL (Docker)
 ├── ejercicio5/                      # Data Warehouse SQL Server (Docker)
-└── Informe-Practica-Individual/  # Informe LaTeX IEEE + PDF
+└── Informe-Practica-Individual/   # Informe LaTeX IEEE + PDF
 ```
 
 ---
@@ -28,11 +28,11 @@ practica-individual/
 
 | Herramienta | Ejercicios | Instalación (WSL/Ubuntu) |
 |-------------|------------|---------------------------|
-| **WSL 2** | 2, 4, 5 | `wsl --install` (Windows) |
+| **WSL 2** | 1, 2, 4, 5 | `wsl --install` (Windows) |
 | **Docker** | 4, 5 | `sudo apt install docker.io` |
 | **Python 3** | 2 | `sudo apt install python3` |
 | **GCC + OpenMP** | 2 | `sudo apt install gcc libgomp1` |
-| **OpenMPI + mpi4py** | 1, 2 | `sudo apt install openmpi-bin python3-mpi4py` |
+| **OpenMPI + mpi4py** | 1, 2 | `sudo apt install openmpi-bin libopenmpi-dev python3-mpi4py` |
 | **Visual Studio** | 3 | Windows, .NET Framework 4.5+ |
 | **LaTeX (opcional)** | Informe | `sudo apt install texlive-latex-extra texlive-lang-spanish texlive-pictures` |
 
@@ -43,37 +43,60 @@ practica-individual/
 
 ---
 
-## Ejercicio 1 — Comunicación MPI entre dos máquinas
+## Ejercicio 1 — Comunicación MPI entre procesos
 
-**Objetivo:** Envío y recepción de mensajes entre procesos MPI en nodos distintos de una red.
+**Objetivo:** Envío y recepción de mensajes entre procesos MPI usando `MPI_Send` y `MPI_Recv` (comunicación punto a punto síncrona).
 
-**Ubicación:** Código documentado en [`Practica-Individual.txt`](Practica-Individual.txt) e [`Informe-Practica-Individual/informe-practica-individual.pdf`](Informe-Practica-Individual/informe-practica-individual.pdf). Archivo fuente: `comunicacion.cpp`.
+**Ubicación:** [`ejercicio1/`](ejercicio1/)
 
-### Pasos
+| Archivo | Descripción |
+|---------|-------------|
+| `comunicacion.cpp` | Rank 0 envía consulta; rank 1 responde |
+| `run.sh` | Compila con `mpic++` y ejecuta con `mpirun -np 2` |
 
-1. **Generar claves SSH** (sin passphrase, para automatizar acceso a la VM):
-   ```bash
-   ssh-keygen -t rsa
-   ssh-copy-id mcmt@192.168.0.25
-   ```
+### Instalación (WSL, una sola vez)
 
-2. **Compilar** en cada nodo (misma ruta absoluta):
-   ```bash
-   mkdir -p /home/mcmt/proyecto_mpi
-   mpic++ comunicacion.cpp -o comunicacion
-   ```
+```bash
+sudo apt update
+sudo apt install -y openmpi-bin libopenmpi-dev
+```
 
-3. **Transferir el binario** a la VM (si compilaste en la laptop):
-   ```bash
-   scp /home/mcmt/proyecto_mpi/comunicacion mcmt@192.168.0.25:/home/mcmt/proyecto_mpi/
-   ```
+### Ejecución local (2 procesos en la misma máquina)
 
-4. **Ejecutar** con hostfile (2 procesos, uno por máquina):
-   ```bash
-   mpirun -np 2 --hostfile hostfile ./comunicacion 2>/dev/null
-   ```
+```bash
+cd ejercicio1
+chmod +x run.sh
+./run.sh
+```
 
-**Figuras de referencia:** [`figura-1.png`](figura-1.png) (claves RSA), [`figura-2.png`](figura-2.png) (ejecución MPI).
+Equivalente manual:
+
+```bash
+cd ejercicio1
+mpic++ comunicacion.cpp -o comunicacion
+mpirun -np 2 ./comunicacion
+```
+
+### Salida esperada
+
+```
+[Rank 1 - YOGA] Consulta recibida: Consulta desde YOGA
+[Rank 0] Mensaje enviado a rank 1.
+[Rank 0] Respuesta recibida: Respuesta procesada en YOGA
+```
+
+El hostname (`YOGA`) proviene de `MPI_Get_processor_name`. El orden de las líneas puede variar porque ambos procesos corren en paralelo.
+
+### Ejecución en dos máquinas (opcional)
+
+Para desplegar entre laptop y VM en red (como en el informe):
+
+1. Generar claves SSH: `ssh-keygen -t rsa` y `ssh-copy-id mcmt@192.168.0.25`
+2. Compilar en **la misma ruta absoluta** en ambos nodos
+3. Transferir el binario: `scp comunicacion mcmt@192.168.0.25:/ruta/igual/`
+4. Ejecutar: `mpirun -np 2 --hostfile hostfile ./comunicacion`
+
+**Figuras de referencia:** [`figura-1.png`](figura-1.png) (claves RSA), [`figura-2.png`](figura-2.png) (ejecución MPI en red).
 
 ---
 
@@ -265,6 +288,9 @@ Si ya existe el PDF compilado, puedes abrirlo directamente sin recompilar.
 ## Resumen rápido de comandos
 
 ```bash
+# Ejercicio 1
+cd ejercicio1 && ./run.sh
+
 # Ejercicio 2
 cd ejercicio2 && python3 pi_python.py && mpirun --oversubscribe -np 8 python3 pi_mpi.py
 
