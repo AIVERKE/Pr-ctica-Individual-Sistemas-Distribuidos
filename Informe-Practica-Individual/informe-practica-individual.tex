@@ -1,0 +1,66 @@
+\documentclass[10pt,onecolumn,journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{caption}
+
+\usetikzlibrary{shapes, arrows.meta, positioning, fit, backgrounds}
+\pgfplotsset{compat=1.18}
+
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=blue}
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{200,200,200}
+
+\lstdefinestyle{common}{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    breakatwhitespace=false,
+    tabsize=2,
+    showstringspaces=false,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    captionpos=b
+}
+\lstdefinestyle{bash}{style=common, language=bash}
+\lstdefinestyle{cpp}{style=common, language=C++}
+\lstdefinestyle{python}{style=common, language=Python}
+\lstdefinestyle{sql}{style=common, language=SQL}
+\lstdefinestyle{csharp}{style=common, language={[Sharp]C}, morekeywords={Invoke, Thread}}
+
+\lstset{style=common}
+
+\graphicspath{{./figures/}}
+
+\title{Práctica Individual: Sistemas Distribuidos\\{\large SIS-371}}
+
+\author{Diego~Andres~Gutierrez~Flores}
+
+\markboth{SIS-371 -- Sistemas Distribuidos}{Práctica Individual}
+
+\date{19 de junio de 2026}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/00-portada-abstract}
+\input{sections/01-problema1-mpi}
+\input{sections/02-problema2-pi}
+\input{sections/03-problema3-pingpong}
+\input{sections/04-problema4-replicacion}
+\input{sections/05-problema5-dw}
+
+\end{document}

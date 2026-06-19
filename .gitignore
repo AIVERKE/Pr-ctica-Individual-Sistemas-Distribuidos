@@ -1,0 +1,41 @@
+# Secretos y configuración local
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# C / binarios
+*.o
+*.exe
+ejercicio2/pi_openmp
+ejercicio4/**/*.backup
+
+# Docker volúmenes locales (no commitear datos)
+**/postgres_data/
+
+# Visual Studio / .NET
+clasePingPong/**/bin/
+clasePingPong/**/obj/
+*.user
+*.suo
+
+# LaTeX auxiliar
+Informe-Practica-Individual/*.aux
+Informe-Practica-Individual/*.log
+Informe-Practica-Individual/*.out
+Informe-Practica-Individual/*.toc
+Informe-Practica-Individual/*.fls
+Informe-Practica-Individual/*.fdb_latexmk
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Imágenes opcionales del Ping Pong (añadir localmente)
+clasePingPong/**/foto_estudiante.jpg
+clasePingPong/**/captura_meet.jpg

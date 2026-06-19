@@ -1,0 +1,58 @@
+\section{Problema 2: Cálculo Paralelo de \texorpdfstring{$\pi$}{pi}}
+\label{sec:problema2}
+
+\subsection{Enunciado}
+Calcular $\pi$ mediante integración numérica (suma de Riemann) de $f(x)=4/(1+x^2)$ en $[0,1]$, paralelizando con hilos, multiprocesamiento, MPI y OpenMP.
+
+\subsection{Formulación matemática}
+\begin{equation}
+\pi \approx \sum_{i=0}^{N-1} \frac{4}{1 + \left(\frac{i + 0.5}{N}\right)^2} \cdot \frac{1}{N}
+\end{equation}
+
+\subsection{Archivos desarrollados}
+\begin{itemize}
+    \item \texttt{ejercicio2/pi\_python.py} --- secuencial, hilos y multiprocessing.
+    \item \texttt{ejercicio2/pi\_mpi.py} --- MPI con \texttt{mpi4py}.
+    \item \texttt{ejercicio2/pi\_openmp.c} --- OpenMP en C.
+\end{itemize}
+
+\subsection{OpenMP}
+\begin{lstlisting}[style=cpp, caption={Directiva OpenMP para reducción paralela.}]
+#pragma omp parallel for reduction(+:pi)
+for (long i = 0; i < pasos; i++) {
+    double x = (i + 0.5) * paso;
+    pi += 4.0 / (1.0 + x * x);
+}
+\end{lstlisting}
+
+\subsection{Resultados experimentales}
+Entorno: WSL Ubuntu 24.04, 8 núcleos, $N=100\,000\,000$.
+
+\begin{table}[!htbp]
+\caption{Comparación de rendimiento por enfoque.\label{tab:pi-results}}
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Enfoque} & \textbf{N} & \textbf{Workers} & \textbf{$\pi$} & \textbf{Tiempo (s)} \\
+\midrule
+Secuencial (Python) & $10^8$ & 1 & 3.141592654 & 7.8069 \\
+Hilos (Python) & $10^8$ & 8 & 3.141592654 & 6.9346 \\
+Multiprocessing & $10^8$ & 8 & 3.141592654 & 2.7204 \\
+MPI (Python) & $10^8$ & 8 & 3.141592654 & 5.0566 \\
+OpenMP (C) & $10^8$ & 8 & 3.141592654 & 0.0789 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/tikz/diagrama-benchmark-pi.tex}
+\caption{Comparación de tiempos de ejecución (escala logarítmica).}
+\label{fig:pi-benchmark}
+\end{figure}
+
+\subsection{Análisis}
+OpenMP fue $\sim$99$\times$ más rápido que Python secuencial. Multiprocessing superó a hilos (GIL) y a MPI local (overhead). MPI escala en clústeres multi-máquina como el Problema~1.
+
+\newpage

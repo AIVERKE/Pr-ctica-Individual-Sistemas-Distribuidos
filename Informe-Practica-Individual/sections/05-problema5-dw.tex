@@ -1,0 +1,68 @@
+\section{Problema 5: Data Warehouse Académico con SQL Server}
+\label{sec:problema5}
+
+\subsection{Enunciado}
+Desarrollar un DW del área académica con SQL Server, diseñando esquemas dimensionales orientados al análisis y soporte de decisiones.
+
+\subsection{Esquema estrella}
+\begin{figure}[!htbp]
+\centering
+\input{figures/tikz/diagrama-dw-estrella.tex}
+\caption{Esquema estrella en \texttt{DW\_Academico}.}
+\label{fig:dw-estrella}
+\end{figure}
+
+Capas: \textbf{Staging} (OLTP simulado) $\rightarrow$ \textbf{ETL} (T-SQL) $\rightarrow$ \textbf{DW} (OLAP).
+
+\subsection{Resultados ETL}
+\begin{table}[!htbp]
+\caption{Filas cargadas en el Data Warehouse.\label{tab:etl}}
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Tabla} & \textbf{Filas} \\
+\midrule
+DimCarrera & 4 \\
+DimDocente & 4 \\
+DimMateria & 5 \\
+DimEstudiante & 10 \\
+DimTiempo & 1096 \\
+FactNotas & 15 \\
+FactAsistencia & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Consultas OLAP}
+\begin{table}[!htbp]
+\caption{Consultas analíticas y decisiones académicas.\label{tab:olap}}
+\centering
+\small
+\begin{tabular}{@{}cp{5.5cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Decisión soportada} \\
+\midrule
+1 & Promedio por carrera $\rightarrow$ programas de refuerzo \\
+2 & Tasa aprobación por materia $\rightarrow$ detectar reprobación \\
+3 & Asistencia vs nota $\rightarrow$ correlación rendimiento \\
+4 & Rendimiento por docente $\rightarrow$ capacitación \\
+5 & Evolución por facultad $\rightarrow$ comparar semestres \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[style=sql, caption={Consulta OLAP: promedio por carrera y gestión.}]
+SELECT c.nombre_carrera, f.gestion,
+       ROUND(AVG(f.nota_final), 2) AS promedio
+FROM FactNotas f
+JOIN DimCarrera c ON c.SK_Carrera = f.SK_Carrera
+GROUP BY c.nombre_carrera, f.gestion;
+\end{lstlisting}
+
+\subsection{Conclusión}
+El DW separa OLAP de OLTP: mientras el Problema~4 garantiza disponibilidad transaccional, el Problema~5 agrega datos para decisiones estratégicas (materias críticas, evolución por facultad).
+
+\section*{Conclusión General}
+\addcontentsline{toc}{section}{Conclusión General}
+Esta práctica integra los pilares de sistemas distribuidos: comunicación entre procesos (MPI), paralelismo (OpenMP/multiprocessing), concurrencia cooperativa (hilos WinForms), replicación de datos (PostgreSQL) y análisis dimensional (SQL Server). Cada ejercicio complementa al anterior en el espectro operacional $\rightarrow$ analítico de los sistemas de información distribuidos.

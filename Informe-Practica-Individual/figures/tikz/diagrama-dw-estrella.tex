@@ -1,0 +1,22 @@
+\begin{tikzpicture}[
+    fact/.style={draw, fill=yellow!15, minimum width=2.2cm, minimum height=0.8cm, align=center, font=\small},
+    dim/.style={draw, fill=blue!8, minimum width=2cm, minimum height=0.7cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=1.5mm]}}
+]
+\node[fact] (fn) at (0,0) {FactNotas};
+\node[fact] (fa) at (0,-2.2) {FactAsistencia};
+
+\node[dim] (dt) at (-3.5, 1.2) {DimTiempo};
+\node[dim] (de) at (-1.2, 1.2) {DimEstudiante};
+\node[dim] (dd) at (1.2, 1.2) {DimDocente};
+\node[dim] (dm) at (3.5, 1.2) {DimMateria};
+\node[dim] (dc) at (5.5, 0) {DimCarrera};
+
+\foreach \d in {dt,de,dd,dm,dc} { \draw[arr] (\d) -- (fn); }
+\draw[arr] (dt.south) -- (fa.north);
+\draw[arr] (de.south west) -- (fa.north west);
+\draw[arr] (dm.south east) -- (fa.north east);
+
+\node[draw, dashed, fit=(fn)(fa)(dt)(de)(dd)(dm)(dc), inner sep=12pt, label={[font=\small]above:DW\_Academico}] {};
+\node[below=2.8cm of fa, font=\scriptsize] {Esquema estrella: hechos en el centro, dimensiones alrededor};
+\end{tikzpicture}

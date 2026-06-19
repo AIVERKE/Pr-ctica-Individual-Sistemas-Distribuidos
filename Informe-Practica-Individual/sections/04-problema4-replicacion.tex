@@ -1,0 +1,47 @@
+\section{Problema 4: Replicación Maestro-Esclavo PostgreSQL}
+\label{sec:problema4}
+
+\subsection{Enunciado}
+Implementar replicación maestro-esclavo con PostgreSQL para garantizar disponibilidad, sincronización y tolerancia a fallos.
+
+\subsection{Arquitectura}
+Replicación streaming (WAL) con Docker Compose en WSL:
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/tikz/diagrama-replicacion-pg.tex}
+\caption{Arquitectura primary/replica con puertos 5434 y 5435.}
+\label{fig:replicacion}
+\end{figure}
+
+\subsection{Configuración del maestro}
+\begin{lstlisting}[style=sql, caption={Parámetros clave en postgresql.conf.}]
+wal_level = replica
+max_wal_senders = 10
+hot_standby = on
+\end{lstlisting}
+
+La réplica se inicializa con \texttt{pg\_basebackup -R}, generando \texttt{standby.signal} y \texttt{primary\_conninfo}.
+
+\subsection{Resultados de pruebas}
+\begin{table}[!htbp]
+\caption{Cumplimiento de requisitos de replicación.\label{tab:replicacion}}
+\centering
+\small
+\begin{tabular}{@{}p{2.2cm}p{3.5cm}p{4.5cm}@{}}
+\toprule
+\textbf{Requisito} & \textbf{Mecanismo} & \textbf{Evidencia} \\
+\midrule
+Disponibilidad & Réplica en lectura & SELECT en :5435 \\
+Sincronización & WAL async & \texttt{state=streaming} \\
+Tolerancia a fallos & \texttt{pg\_promote()} & INSERT tras failover \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tras INSERT en maestro, conteos idénticos (3 registros) en ambos nodos en $\sim$2~s. La réplica rechaza escrituras en modo standby. Tras detener el maestro y promover la réplica, \texttt{pg\_is\_in\_recovery()} retorna \texttt false.
+
+\subsection{Conclusión}
+El Problema 4 distribuye \emph{datos} con redundancia, complementando la distribución de \emph{procesos} del Problema~1.
+
+\newpage

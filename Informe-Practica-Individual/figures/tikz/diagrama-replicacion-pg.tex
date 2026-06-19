@@ -1,0 +1,15 @@
+\begin{tikzpicture}[
+    node distance=1.4cm and 2.2cm,
+    box/.style={draw, rounded corners, minimum width=3cm, minimum height=1cm, align=center, font=\small},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box, fill=green!10] (primary) {postgres-primary\\:5434 (maestro)};
+\node[box, fill=cyan!10, right=of primary] (replica) {postgres-replica\\:5435 (esclavo)};
+\node[box, fill=gray!10, below=1.2cm of primary] (client) {Cliente / scripts};
+
+\draw[arr] (client.north) -- node[left, font=\scriptsize]{INSERT/UPDATE} (primary.south);
+\draw[arr] (client.east) -| node[near start, below, font=\scriptsize]{SELECT} (replica.south);
+\draw[arr] (primary.east) -- node[above, font=\scriptsize]{WAL streaming} (replica.west);
+
+\node[below=0.3cm of replica, font=\scriptsize] {Modo standby (solo lectura)};
+\end{tikzpicture}

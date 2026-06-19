@@ -1,0 +1,14 @@
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.8cm,
+    box/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.9cm, align=center, font=\small},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box, fill=blue!8] (ui) {Hilo UI\\(principal)};
+\node[box, fill=orange!12, right=of ui] (game) {Hilo Juego\\(\texttt{hiloJuego})};
+
+\draw[arr] (ui.east) -- node[above, font=\scriptsize]{crea \texttt{Thread}} (game.west);
+\draw[arr] (game.west) to[bend left=25] node[below, font=\scriptsize]{\texttt{Invoke(ActualizarJuego)}} (ui.south east);
+\draw[arr] (ui.south east) to[bend left=25] node[above, font=\scriptsize]{actualiza UI} (game.south west);
+
+\node[below=0.6cm of game, font=\scriptsize, align=center] {Bucle cada 30 ms mientras \texttt{juegoActivo}};
+\end{tikzpicture}

@@ -1,0 +1,57 @@
+services:
+  postgres-primary:
+    image: postgres:16
+    container_name: postgres-primary
+    hostname: postgres-primary
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpass
+      POSTGRES_DB: distribuidos
+      REPLICATOR_PASSWORD: replicatorpass
+    ports:
+      - "5434:5432"
+    volumes:
+      - primary_data:/var/lib/postgresql/data
+      - ./primary/postgresql.conf:/etc/postgresql/postgresql.conf
+      - ./primary/pg_hba.conf:/etc/postgresql/pg_hba.conf
+      - ./primary/init-primary.sh:/docker-entrypoint-initdb.d/init-primary.sh
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf -c hba_file=/etc/postgresql/pg_hba.conf
+    networks:
+      - replication-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d distribuidos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-replica:
+    image: postgres:16
+    container_name: postgres-replica
+    hostname: postgres-replica
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpass
+      POSTGRES_DB: distribuidos
+      PGUSER: replicator
+      PGPASSWORD: replicatorpass
+      PRIMARY_HOST: postgres-primary
+    ports:
+      - "5435:5432"
+    volumes:
+      - replica_data:/var/lib/postgresql/data
+      - ./replica/entrypoint-replica.sh:/entrypoint-replica.sh
+    entrypoint: ["/bin/bash", "/entrypoint-replica.sh"]
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+    networks:
+      - replication-net
+
+volumes:
+  primary_data:
+  replica_data:
+
+networks:
+  replication-net:
+    driver: bridge

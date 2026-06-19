@@ -1,0 +1,25 @@
+services:
+  sqlserver-dw:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver-dw
+    hostname: sqlserver-dw
+    env_file:
+      - .env
+    environment:
+      ACCEPT_EULA: ${ACCEPT_EULA}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_PID: ${MSSQL_PID:-Developer}
+    ports:
+      - "${MSSQL_PORT:-1436}:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+      - ./sql:/sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep sqlservr || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+volumes:
+  mssql_data:

@@ -1,0 +1,26 @@
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.95\linewidth,
+    height=6cm,
+    ymode=log,
+    log basis y={10},
+    ylabel={Tiempo (s)},
+    symbolic x coords={Sec.,Hilos,MP,MPI,OpenMP},
+    xtick=data,
+    ymin=0.05, ymax=20,
+    nodes near coords,
+    nodes near coords align={vertical},
+    every node near coord/.append style={font=\scriptsize},
+    bar width=18pt,
+    enlarge x limits=0.15
+]
+\addplot coordinates {
+    (Sec.,7.8069)
+    (Hilos,6.9346)
+    (MP,2.7204)
+    (MPI,5.0566)
+    (OpenMP,0.0789)
+};
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,54 @@
+\section{Problema 3: Ping Pong con Hilos en Visual Studio}
+\label{sec:problema3}
+
+\subsection{Enunciado}
+Desarrollar en Visual Studio un programa tipo Ping Pong que implemente comunicación entre hilos, simulando el intercambio continuo de mensajes entre dos entidades.
+
+\subsection{Arquitectura}
+La implementación en \texttt{clasePingPong/} usa Windows Forms (.NET 4.5) con dos hilos:
+\begin{itemize}
+    \item \textbf{Hilo UI:} renderiza controles y captura teclado.
+    \item \textbf{Hilo de juego:} bucle cada 30~ms que solicita actualización vía \texttt{Invoke}.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/tikz/diagrama-pingpong-hilos.tex}
+\caption{Comunicación inter-hilo mediante \texttt{Invoke} en WinForms.}
+\label{fig:pingpong}
+\end{figure}
+
+\subsection{Fragmentos clave}
+\begin{lstlisting}[style=csharp, caption={Creación del hilo de juego.}]
+hiloJuego = new Thread(EjecutarJuego);
+hiloJuego.IsBackground = true;
+hiloJuego.Start();
+\end{lstlisting}
+
+\begin{lstlisting}[style=csharp, caption={Bucle de juego con marshaling al hilo UI.}]
+while (juegoActivo) {
+    Invoke((MethodInvoker)ActualizarJuego);
+    Thread.Sleep(IntervaloJuego);  // 30 ms
+}
+\end{lstlisting}
+
+\subsection{Comparativa de modelos de concurrencia}
+\begin{table}[!htbp]
+\caption{Modelos de concurrencia en la práctica.\label{tab:concurrencia}}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Problema} & \textbf{Modelo} & \textbf{Contexto} \\
+\midrule
+1 (MPI) & Procesos remotos & Memoria distribuida \\
+2 ($\pi$) & Procesos/hilos CPU & Paralelismo \\
+3 (Ping Pong) & Hilos cooperativos & UI interactiva \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conclusión}
+El patrón \texttt{Thread}+\texttt{Invoke} es el estándar WinForms para pasar mensajes al hilo propietario de la UI, cumpliendo el enunciado a nivel arquitectónico y visual (pelota $\leftrightarrow$ paleta).
+
+\newpage
